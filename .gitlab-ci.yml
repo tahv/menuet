@@ -232,18 +232,15 @@ gitlab-release:
     - curl -LsSf https://astral.sh/uv/install.sh | sh
     - source $HOME/.local/bin/env
     - uvx --python 3.14 hed@1.3.0 --softbreak --tag "$CI_COMMIT_TAG" > RELEASE.md
-    - FILES=$( curl https://pypi.org/pypi/menuet/json | jq -r --arg tag  "$CI_COMMIT_TAG" '.releases.[$tag].[]' )
-    - echo $FILES | jq -r 'select(.packagetype=="sdist").url' > URL_SDIST.txt
-    - echo $FILES | jq -r 'select(.packagetype=="bdist_wheel").url' > URL_WHEEL.txt
   release:
     tag_name: "$CI_COMMIT_TAG"
     name: "$CI_COMMIT_TAG"
     description: "RELEASE.md"
     assets:
-      links:
+      links: # https://docs.pypi.org/api/#predictable-urls
         - name: bdist_wheel
           link_type: package
-          url: "$(cat URL_WHEEL.txt)"
+          url: "https://files.pythonhosted.org/packages/py3/m/menuet/menuet-$CI_COMMIT_TAG-py3-none-any.whl"
         - name: sdist
           link_type: package
-          url: "$(cat URL_SDIST.txt)"
+          url: "https://files.pythonhosted.org/packages/source/m/menuet/menuet-$CI_COMMIT_TAG.tar.gz"
