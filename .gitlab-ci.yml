@@ -170,9 +170,7 @@ pypi:
   id_tokens:
     PYPI_ID_TOKEN:
       aud: pypi
-  script:
-    - apk update && apk add --no-cache curl jq
-    - uv publish
+  script: uv publish
 
 test-pypi:
   stage: publish
