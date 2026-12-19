@@ -24,6 +24,7 @@ dynamic = ["version"]
 [project.urls]
 Changelog = "https://gitlab.com/tahv/menuet/-/blob/main/CHANGELOG.md"
 Documentation = "https://tahv.gitlab.io/menuet"
+Mirror = "https://github.com/tahv/menuet"
 Source = "https://gitlab.com/tahv/menuet"
 
 [project.optional-dependencies]
