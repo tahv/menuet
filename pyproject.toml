@@ -33,6 +33,7 @@ qt = ["pyside6>=6.12.1"]
 
 [dependency-groups]
 dev = [
+  "menuet[copy,qt]",
   { include-group = "docs" },
   { include-group = "test" },
   { include-group = "types" },
@@ -226,7 +227,7 @@ terminal.error-on-warning = true
 [tool.uv]
 exclude-newer = "3d"
 exclude-newer-package.bpy = false  # no upload date
-default-groups = ["dev"]
+default-groups = ["dev", "bpy"]
 dependency-groups.docs = { requires-python = ">=3.11" }
 cache-keys = [
   { file = "pyproject.toml" },
