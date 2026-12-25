@@ -9,9 +9,9 @@ A menuet configuration is composed of a dict of
 The configuration must be loaded to a [`Model`][menuet.Model] via one of the
 following functions:
 
-- [`menuet.loads`][menuet.loads] : takes a `str` document.
-- [`menuet.load`][menuet.load] : takes a `bytes` stream document.
-- [`menuet.deserialize`][menuet.deserialize] : takes a `dict`.
+- [`menuet.loads`][menuet.loads]: takes a `str` document.
+- [`menuet.load`][menuet.load]: takes a `bytes` stream document.
+- [`menuet.deserialize`][menuet.deserialize]: takes a `dict`.
 
 By default, the [`loads`][menuet.loads]
 and [`load`][menuet.load] functions expect a TOML document,
