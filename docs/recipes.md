@@ -196,6 +196,71 @@ Example
 
 ///
 
+## Resolve relative `icons` paths
+
+By default, `Action.icon` and `Menu.icons` paths
+are relative to [os.getcwd][], the process current directory.
+
+The [menuet.load][], [menuet.loads][] and [menuet.deserialize][]
+functions accepts a `cwd` argument to resolve icons
+relative to the specified directory instead.
+
+```toml { title="resources/menu.toml", hl_lines="5", .copy}
+[[action]]
+id = "print-hello"
+label =  "Print Hello"
+cb = 'print("Hello")'
+icon = "icon.svg"
+```
+
+//// tab | With `cwd`
+
+```python { .copy }
+from pathlib import Path
+
+import menuet
+
+file = Path("resources/menu.toml")
+model = menuet.Model()
+menuet.loads(file.read_text(), model, cwd=file.parent)
+
+print(model.get_action("print-hello").icon)
+```
+
+/// html | div.result
+
+```
+resources/icon.svg
+```
+
+///
+
+////
+
+//// tab | Without `cwd`
+
+```python { .copy }
+from pathlib import Path
+
+import menuet
+
+file = Path("resources/menu.toml")
+model = menuet.Model()
+menuet.loads(file.read_text(), model)
+
+print(model.get_action("print-hello").icon)
+```
+
+/// html | div.result
+
+```
+icon.svg
+```
+
+///
+
+////
+
 ## Filter actions added to Model
 
 This recipe shows how filter

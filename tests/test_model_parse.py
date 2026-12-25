@@ -155,28 +155,43 @@ def test_parse_action_group(config: str, expected: str | None) -> None:
 
 
 @pytest.mark.parametrize(
-    ("config", "expected"),
+    ("config", "cwd", "expected"),
     [
         pytest.param(
             'action = [{ id = "test", icon = "tests/data/circle.svg" }]',
+            None,
             Action(id="test", icon=Path("tests/data/circle.svg")),
             id="no-scheme",
         ),
         pytest.param(
             'action = [{ id = "test", icon = "path:tests/data/circle.svg" }]',
+            None,
             Action(id="test", icon=Path("tests/data/circle.svg")),
             id="scheme-path",
         ),
         pytest.param(
+            'action = [{ id = "test", icon = "tests/data/circle.svg" }]',
+            Path("parent/"),
+            Action(id="test", icon=Path("parent/tests/data/circle.svg")),
+            id="no-scheme-cwd",
+        ),
+        pytest.param(
+            'action = [{ id = "test", icon = "path:tests/data/circle.svg" }]',
+            Path("parent/"),
+            Action(id="test", icon=Path("parent/tests/data/circle.svg")),
+            id="scheme-path-cwd",
+        ),
+        pytest.param(
             'action = [{ id = "test", icon = "res:tests.data:circle.svg" }]',
+            None,
             Action(id="test", icon=Path("tests/data/circle.svg").absolute()),
             id="scheme-res",
         ),
     ],
 )
-def test_parse_action_icon(config: str, expected: Action) -> None:
+def test_parse_action_icon(config: str, cwd: Path | None, expected: Action) -> None:
     model = Model()
-    loads(dedent(config), model)
+    loads(dedent(config), model, cwd=cwd)
     action = model.get_action(expected.id)
     assert action == expected
 

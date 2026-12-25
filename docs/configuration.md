@@ -168,12 +168,12 @@ Declare a `[[menu]]` explicitly to configure its `icon`, `group` or `desc`.
 
 ## `icon` Schemes
 
-<!-- TODO(tga): path relative to toml config -->
-
 The `icon` option accepts a value in the format `<path>` or `<scheme>:<value>`.
 The following schemes are available:
 
 - `path` *(default)*: takes a path to an icon file.
+  [Relative icons paths](./recipes.md#resolve-relative-icons-paths)
+  are resolved when loading the menu to a model.
 
     ```toml
     icon = "icons/settings.png"

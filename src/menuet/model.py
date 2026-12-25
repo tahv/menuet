@@ -5,6 +5,7 @@ from collections.abc import Callable
 from functools import reduce
 from itertools import chain
 from operator import getitem
+from pathlib import Path
 from typing import IO
 from typing import TYPE_CHECKING
 from typing import Any
@@ -12,6 +13,7 @@ from typing import NamedTuple
 
 import attr
 from attrs import define
+from attrs import evolve
 from attrs import field
 
 from menuet.action import Action
@@ -58,6 +60,7 @@ def load(
     model: Model,
     root_keys: tuple[str, ...] | None = None,
     predicate: Callable[[Action], bool] | None = None,
+    cwd: Path | None = None,
     *,
     parser: Callable[[IO[bytes]], dict[str, Any]] | None = None,
 ) -> None:
@@ -75,6 +78,8 @@ def load(
             Default to [`tomllib.load`][tomllib.load] if not specified.
             Other examples includes [`json.load`][json.load] or `yaml.safe_load`
             from the [PyYAML](https://pypi.org/project/PyYAML/) library.
+        cwd: Specify the current directory for resolving relative paths
+          (e.g. `Action.icon` and `Menu.icon`).
 
     /// version-changed | 1.6.0
     The `parser` parameter was added.
@@ -83,10 +88,14 @@ def load(
     /// version-changed | 1.11.0
     The `predicate` parameter was added.
     ///
+
+    /// version-changed | 1.13.0
+    The `cwd` parameter was added.
+    ///
     """
     parser = parser or tomllib.load
     config = parser(fp)
-    deserialize(config, model, root_keys, predicate)
+    deserialize(config, model, root_keys, predicate, cwd)
 
 
 def loads(
@@ -94,6 +103,7 @@ def loads(
     model: Model,
     root_keys: tuple[str, ...] | None = None,
     predicate: Callable[[Action], bool] | None = None,
+    cwd: Path | None = None,
     *,
     parser: Callable[[str], dict[str, Any]] | None = None,
 ) -> None:
@@ -110,6 +120,8 @@ def loads(
             Default to [`tomllib.loads`][tomllib.loads] if not specified.
             Other examples includes [`json.loads`][json.loads] or `yaml.safe_load`
             from the [PyYAML](https://pypi.org/project/PyYAML/) library.
+        cwd: Specify the current directory for resolving relative paths
+          (e.g. `Action.icon` and `Menu.icon`).
 
     /// version-changed | 1.6.0
     The `parser` parameter was added.
@@ -118,10 +130,14 @@ def loads(
     /// version-changed | 1.11.0
     The `predicate` parameter was added.
     ///
+
+    /// version-changed | 1.13.0
+    The `cwd` parameter was added.
+    ///
     """
     parser = parser or tomllib.loads
     config = parser(s)
-    deserialize(config, model, root_keys, predicate)
+    deserialize(config, model, root_keys, predicate, cwd)
 
 
 def deserialize(
@@ -129,6 +145,7 @@ def deserialize(
     model: Model,
     root_keys: tuple[str, ...] | None = None,
     predicate: Callable[[Action], bool] | None = None,
+    cwd: Path | None = None,
 ) -> None:
     """Deserialize `config` and add its content to the model.
 
@@ -139,21 +156,35 @@ def deserialize(
             For example, a `[tool.myapp.mymenu]` table (`("tool", "myapp", "mymenu")`)
             in `pyproject.toml`.
         predicate: Filter which [Action][menuet.Action] get added to the model.
+        cwd: Specify the current directory for resolving relative paths
+          (e.g. `Action.icon` and `Menu.icon`).
 
     /// version-changed | 1.11.0
     The `predicate` parameter was added.
+    ///
+
+    /// version-changed | 1.13.0
+    The `cwd` parameter was added.
     ///
     """
     predicate = predicate if predicate is not None else (lambda _: True)
     root_keys = root_keys if root_keys is not None else ()
     # TODO(tga): try/except KeyError
     config = reduce(getitem, root_keys, config)
+
     for c in config.get("menu", []):
-        model.add_menu(Menu.deserialize(c))
+        menu = Menu.deserialize(c)
+        if cwd and isinstance(menu.icon, Path) and not menu.icon.is_absolute():
+            menu = evolve(menu, icon=cwd / menu.icon)
+        model.add_menu(menu)
+
     for c in config.get("action", []):
         action = Action.deserialize(c)
-        if predicate(action):
-            model.add_action(action)
+        if not predicate(action):
+            continue
+        if cwd and isinstance(action.icon, Path) and not action.icon.is_absolute():
+            action = evolve(action, icon=cwd / action.icon)
+        model.add_action(action)
 
 
 class ItemGroup(NamedTuple):
