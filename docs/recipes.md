@@ -177,8 +177,8 @@ import menuet
 from menuet.builders.text import Render, TextMenuBuilder
 
 model = menuet.Model()
-loads(Path("menu.toml").read_text(), model)
-loads(Path("menu-extension.toml").read_text(), model)
+menuet.loads(Path("menu.toml").read_text(), model)
+menuet.loads(Path("menu-extension.toml").read_text(), model)
 
 print(TextMenuBuilder(model, root_menu="Example", render=Render.UTF8).build())
 ```
